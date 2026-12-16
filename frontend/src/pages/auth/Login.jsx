@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Button from '../../components/common/Button';
-import Input from '../../components/common/Input';
+import Input, { PasswordInput } from '../../components/common/Input';
 
 export default function Login({ onSubmit }) {
   const [form, setForm] = useState({ identifier: '', password: '' });
@@ -13,7 +13,7 @@ export default function Login({ onSubmit }) {
   return (
     <form className="rk-auth-form" onSubmit={(event) => onSubmit(event, form)}>
       <Input label="Phone or email" name="identifier" value={form.identifier} onChange={handleChange} placeholder="Enter phone or email" />
-      <Input label="Password" type="password" name="password" value={form.password} onChange={handleChange} placeholder="Password" />
+      <PasswordInput label="Password" name="password" value={form.password} onChange={handleChange} placeholder="Password" />
       <Button type="submit">Login</Button>
     </form>
   );
