@@ -60,7 +60,8 @@ const place=async (b,images=[])=>{if(orderSubmissionInFlight.current)return;if(!
  const setQty=(key,quantity)=>{setCart(current=>{const updated={...current};if(quantity<1)delete updated[key];else updated[key]=quantity;return updated})};
  const openBell=()=>{setBell(!bell);if(!bell&&notes.some(n=>!n.seen))api('/notifications/read','POST').then(()=>setNotes(notes.map(n=>({...n,seen:true})))).catch(()=>{})};
  const tabs=admin?[['admin','⚙️ Admin'],['materials','🧰 Materials']]:[['home','🏠 Home'],['materials','🧰 Materials'],['repair','🔧 Repair'],['custom','👞 Custom'],['bulk','🏬 Bulk repair'],['orders','📦 Orders']];
- const goShop=(nextCategory='All')=>{setCategory(nextCategory);setTab('materials');window.scrollTo({top:0,behavior:'smooth'})};
+ const navigateTab=nextTab=>{setShowCart(false);setTab(nextTab)};
+ const goShop=(nextCategory='All')=>{setShowCart(false);setCategory(nextCategory);setTab('materials');window.scrollTo({top:0,behavior:'smooth'})};
  const submitChat=event=>{event.preventDefault();const text=chatText.trim();if(!text)return;
   const lower=text.toLowerCase(),reply=/price|cost|rate/.test(lower)?'Sole replacement starts at ₹350, stitching ₹150, sticking ₹200 and polish ₹80.':
    /pick|deliver/.test(lower)?`Pickup and delivery are free above ₹${freeThreshold}; otherwise the fee is ₹${deliveryFee}.`:
@@ -77,32 +78,32 @@ const place=async (b,images=[])=>{if(orderSubmissionInFlight.current)return;if(!
  const addProduct=(id,variantId=null,quantity=1)=>{const product=prods.find(item=>item.id===id),variant=product?.variants?.find(item=>item.id===variantId),available=variant?.stock??product?.stock??0,key=`${id}::${variantId||''}`,next=(cart[key]||0)+quantity;
   if(next>available)return toast('The selected quantity is not available in stock.');
   setQty(key,next);toast('Added to cart')};
+ const openCart=()=>{setChatOpen(false);setShowCart(true);setTab('cart');window.scrollTo({top:0,behavior:'smooth'})};
+ const closeCart=()=>{setShowCart(false);if(tab==='cart')setTab('materials')};
  const bottomTabs=admin?[['admin','⚙️','Admin'],['materials','🧰','Products'],['cart','🛒','Cart']]:[['home','🏠','Home'],['materials','🧰','Materials'],['repair','🔧','Repair'],['orders','📦','Orders'],...(user?[['account','👤','Account']]:[]),['cart','🛒','Cart']];
  return <>
  <header><div className="hd">
- <button className="brand" onClick={()=>setTab('home')} aria-label={`${shopName} home`}><img src={logo} alt="" width="64" height="64"/><b>{shopName}<small>SHOE REPAIRING · ESTD {shopYear} · {shopAddress}</small></b></button>
+ <button className="brand" onClick={()=>navigateTab('home')} aria-label={`${shopName} home`}><img src={logo} alt="" width="64" height="64"/><b>{shopName}<small>SHOE REPAIRING · ESTD {shopYear} · {shopAddress}</small></b></button>
  <form className="srch" onSubmit={e=>{e.preventDefault();goShop()}}><input aria-label="Search materials" placeholder="Search soles, glue, heels, polish…" value={search} onChange={e=>setSearch(e.target.value)}/><button type="submit" aria-label="Search">🔍</button></form>
- <nav className="dn"> <button className="text-link t" onClick={()=>setTab('repair')}>Repair</button><button className="text-link t" onClick={()=>setTab('custom')}>Custom</button><button className="text-link t" onClick={()=>setTab('bulk')}>Showroom bulk</button><button className="text-link t" onClick={()=>goShop()}>Materials</button>
- {user&&<button className="text-link" onClick={()=>setTab(admin?'admin':'account')}>{admin?'⚙️ Admin':'Account'}</button>}
+ <nav className="dn"> <button className="text-link t" onClick={()=>navigateTab('repair')}>Repair</button><button className="text-link t" onClick={()=>navigateTab('custom')}>Custom</button><button className="text-link t" onClick={()=>navigateTab('bulk')}>Showroom bulk</button><button className="text-link t" onClick={()=>goShop()}>Materials</button>
+ {user&&<button className="text-link" onClick={()=>navigateTab(admin?'admin':'account')}>{admin?'⚙️ Admin':'Account'}</button>}
  <button className="text-link notification" onClick={openBell} aria-label="Notifications">🔔{unseen>0&&<i>{unseen}</i>}</button>
  <button className="lg" onClick={()=>user?logout():setLogin(true)}>{user?`${user.name.split(' ')[0]} · Logout`:'Login'}</button>
- <button className="text-link cb" onClick={()=>setShowCart(true)} aria-label={`Cart, ${cn} items`}>🛒<i>{cn}</i></button>
+ <button className="text-link cb" onClick={openCart} aria-label={`Cart, ${cn} items`}>🛒<i>{cn}</i></button>
  <button className="theme-toggle" onClick={()=>setTheme(theme==='dark'?'light':'dark')} aria-label={`Switch to ${theme==='dark'?'light':'dark'} theme`}>{theme==='dark'?'☀️':'🌙'}</button></nav></div></header>
- <div className="cats"><div>{CATEGORIES.map(([name,icon])=><button key={name} className={category===name&&tab==='materials'?'selected':''} onClick={()=>goShop(name)}><span>{icon}</span>{name}</button>)}</div></div>
+ {!showCart&&<div className="cats"><div>{CATEGORIES.map(([name,icon])=><button key={name} className={category===name&&tab==='materials'?'selected':''} onClick={()=>goShop(name)}><span>{icon}</span>{name}</button>)}</div></div>}
  {bell&&<div className="notes"><div className="notes-head"><b>Notifications</b>{notes.length>0&&<button className="text-link" onClick={async()=>{if(!confirm('Clear all notifications?'))return;try{await api('/notifications','DELETE');setNotes([]);toast('Notifications cleared')}catch(e){toast(e.message)}}}>Clear</button>}</div>{notes.length?notes.map(n=><article key={n.id} className={`notification-card${n.seen?'':' n'}`}><NotificationBody message={n.message}/>{n.createdAt&&<small className="mut">{new Date(n.createdAt).toLocaleString()}</small>}</article>):<p>No notifications</p>}</div>}
- <PageContent tab={tab} slides={slides} slide={slide} setSlide={setSlide} setTab={setTab} goShop={goShop} prods={prods} admin={admin} addProduct={addProduct} setDetail={setDetail} category={category} setCategory={setCategory} search={search} place={place} placingOrder={placingOrder} user={user} onUserUpdate={setUser} setPay={setPay} toast={toast} setLogin={setLogin} openCart={()=>setShowCart(true)} cartCount={cn} cfg={cfg} reload={reload} feedbackOrderId={feedbackOrderId} onOpenFeedback={openFeedback} onFeedbackBack={backToOrders}/>
- <footer>© {shopName} · {shopAddress} · {shopHours} · ESTD {shopYear}</footer>
- <nav className="bn">{bottomTabs.map(([key,icon,label])=><button key={key} className={tab===key||key==='cart'&&showCart?'on':''} onClick={()=>{if(key==='cart'){setShowCart(true);setTab('cart')}else{setShowCart(false);setTab(key)}}}><span>{icon}</span>{label}{key==='cart'&&cn>0&&<i>{cn}</i>}</button>)}</nav>
+ {showCart?<Cart prods={prods} cart={cart} setQty={setQty} place={place} cfg={cfg} user={user} placingOrder={placingOrder} close={closeCart} toast={toast}/>:<><PageContent tab={tab} slides={slides} slide={slide} setSlide={setSlide} setTab={setTab} goShop={goShop} prods={prods} admin={admin} addProduct={addProduct} setDetail={setDetail} category={category} setCategory={setCategory} search={search} place={place} placingOrder={placingOrder} user={user} onUserUpdate={setUser} setPay={setPay} toast={toast} setLogin={setLogin} openCart={openCart} cartCount={cn} cfg={cfg} reload={reload} feedbackOrderId={feedbackOrderId} onOpenFeedback={openFeedback} onFeedbackBack={backToOrders}/><footer>© {shopName} · {shopAddress} · {shopHours} · ESTD {shopYear}</footer></>}
+ {!showCart&&<nav className="bn">{bottomTabs.map(([key,icon,label])=><button key={key} className={tab===key?'on':''} onClick={()=>{if(key==='cart')openCart();else{setShowCart(false);setTab(key)}}}><span>{icon}</span>{label}{key==='cart'&&cn>0&&<i>{cn}</i>}</button>)}</nav>}
  {login&&<Login onAuth={onAuth} close={()=>setLogin(false)} onLocked={()=>{setLogin(false);setTab('home')}}/>}
- {showCart&&<Cart prods={prods} cart={cart} setQty={setQty} place={place} cfg={cfg} user={user} placingOrder={placingOrder} close={()=>{setShowCart(false);if(tab==='cart')setTab('materials')}}/>}
  {placingOrder&&<div className="order-submission-overlay" role="status" aria-live="polite"><div className="order-submission-card"><span className="submission-spinner" aria-hidden="true"/><strong>Placing your order…</strong><span>Saving your booking securely. This should only take a moment.</span></div></div>}
  {pay&&<Pay o={pay} close={()=>setPay(null)} done={(success,message)=>{setPay(null);setTab('orders');toast(message|| (success?'Payment received. Your order is confirmed.':'Payment could not be completed. Check your orders or contact the shop.'))}}/>}
  {detail&&<ProductDetailModal key={detail.id} product={detail} admin={admin} onClose={()=>setDetail(null)} onAdd={addProduct}/>}
- <button id="cbtn" onClick={()=>setChatOpen(!chatOpen)} aria-label="Open shop assistant">🤖</button>
- <section id="chat" className={chatOpen?'on':''} aria-label="Shop assistant">
+ {!showCart&&<button id="cbtn" onClick={()=>setChatOpen(!chatOpen)} aria-label="Open shop assistant">🤖</button>}
+ {!showCart&&<section id="chat" className={chatOpen?'on':''} aria-label="Shop assistant">
  <div className="chat-head"><b>🤖 Shop assistant</b><button onClick={()=>setChatOpen(false)} aria-label="Close assistant">×</button></div>
  <div id="ms">{messages.map((message,index)=><p key={index} className={`m ${message.from==='you'?'u':''}`}>{message.text}</p>)}</div>
  <form className="chat-form" onSubmit={submitChat}><input placeholder="Ask about services or prices" value={chatText} onChange={e=>setChatText(e.target.value)}/><button className="btn" type="submit">Send</button></form>
- </section>
+ </section>}
  {bell&&<button className="dismiss-notes" onClick={()=>setBell(false)} aria-label="Close notifications"/>}
  {msg&&<div className="toast">{msg}</div>}</>}
