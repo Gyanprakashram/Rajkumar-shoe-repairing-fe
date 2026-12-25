@@ -269,6 +269,47 @@ label { display: block; margin: .45rem 0 .2rem; color: var(--mut); font-size: .8
 .pm label.on { border-color: var(--pri); background: var(--bg); }
 .pm input { width: auto; margin: 0 .4rem 0 0; }
 .custom-types { margin-top: .8rem; }
+.custom-types button.sv { width: 100%; cursor: pointer; }
+.wedding-card-link { display: block; margin-top: .45rem; color: var(--ok); font-weight: 700; }
+.wedding-page { max-width: 1180px; margin: 0 auto; padding: 1rem; }
+.wedding-hero { display: grid; grid-template-columns: minmax(0, .8fr) minmax(360px, 1.2fr); gap: 1.2rem; align-items: stretch; min-height: 560px; overflow: hidden; border: 1px solid #dfb9c0; border-radius: 24px; background: radial-gradient(circle at 80% 20%, #ffe5d9, transparent 38%), linear-gradient(135deg,#4d1732,#8d3157 55%,#cc765f); color: #fff; box-shadow: 0 18px 50px #3a102638; }
+.wedding-hero > div:first-child { display: flex; flex-direction: column; justify-content: center; padding: clamp(1.5rem,5vw,4.5rem); }
+.wedding-kicker { width: fit-content; margin-bottom: 1rem; padding: .38rem .75rem; border: 1px solid #ffffff55; border-radius: 999px; background: #ffffff17; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; }
+.wedding-hero h1 { margin: 0; font-size: clamp(2.2rem,5vw,4.7rem); line-height: .98; }
+.wedding-hero p { max-width: 560px; margin: 1.2rem 0 0; color: #ffe9df; font-size: 1.05rem; }
+.wedding-visual { position: relative; min-height: 560px; overflow: hidden; }
+.wedding-model { width: 100%; height: 100%; min-height: 560px; cursor: grab; }
+.wedding-model:active { cursor: grabbing; }
+.wedding-model canvas { display: block; width: 100%; height: 100%; }
+.model-hint { position: absolute; right: 1rem; bottom: 1rem; padding: .45rem .75rem; border: 1px solid #ffffff55; border-radius: 999px; background: #2d102d99; color: #fff; font-size: .78rem; backdrop-filter: blur(8px); }
+.wedding-config-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; margin-top: 1rem; }
+.wedding-config-grid > .sec { margin-top: 0; }
+.wedding-controls fieldset { margin: 1rem 0; padding: 0; border: 0; }
+.wedding-controls legend { margin-bottom: .55rem; font-weight: 700; }
+.wedding-gender { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
+.wedding-gender button { display: grid; grid-template-columns: auto 1fr; gap: .1rem .55rem; align-items: center; padding: .8rem; border: 1px solid var(--bd); border-radius: 12px; background: var(--bg); color: var(--tx); text-align: left; cursor: pointer; }
+.wedding-gender button.active { border-color: var(--acc); box-shadow: 0 0 0 2px #d79b5244; }
+.wedding-gender button span { grid-row: 1 / 3; font-size: 1.8rem; }
+.wedding-gender button small { color: var(--mut); }
+.wedding-colors { display: grid; grid-template-columns: repeat(5,minmax(70px,1fr)); gap: .55rem; }
+.wedding-colors button { display: flex; flex-direction: column; align-items: center; gap: .35rem; padding: .45rem .25rem; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--tx); cursor: pointer; }
+.wedding-colors button.active { border-color: var(--acc); background: var(--bg); }
+.wedding-colors button span { width: 34px; height: 34px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px #0003; }
+.wedding-colors button small { font-size: .68rem; text-align: center; }
+.wedding-photo-preview { display: flex; align-items: center; gap: .65rem; margin: .45rem 0; padding: .45rem; border: 1px solid var(--bd); border-radius: 10px; }
+.wedding-photo-preview img { width: 54px; height: 54px; border-radius: 8px; object-fit: cover; }
+.wedding-photo-preview span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wedding-pickup { display: flex; align-items: center; gap: .45rem; }
+.wedding-pickup input { width: auto; margin: 0; }
+.wedding-submit { width: 100%; margin-top: .7rem; }
+.wedding-ai-button { width: 100%; margin-top: .65rem; }
+@media (max-width: 850px) {
+  .wedding-hero { grid-template-columns: 1fr; min-height: auto; }
+  .wedding-hero > div:first-child { padding: 2rem 1.25rem 1rem; }
+  .wedding-visual { min-height: 440px; }
+  .wedding-model { min-height: 440px; }
+  .wedding-config-grid { grid-template-columns: 1fr; }
+}
 
 .row { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .7rem 0; border-bottom: 1px solid var(--bd); }
 .acts { display: flex; flex-wrap: wrap; gap: .4rem; }
@@ -415,6 +456,12 @@ footer { margin-top: 1.5rem; padding: 1.5rem 1rem; background: var(--pri); color
 .review-stars-readonly { color: #d99113; white-space: nowrap; }
 .booking-card select { width: auto; max-width: 100%; margin-top: .7rem; }
 @media (max-width: 600px) {
+  .wedding-page { padding: .5rem; }
+  .wedding-hero { border-radius: 16px; }
+  .wedding-hero h1 { font-size: 2.35rem; }
+  .wedding-visual, .wedding-model { min-height: 380px; }
+  .wedding-gender { grid-template-columns: 1fr; }
+  .wedding-colors { grid-template-columns: repeat(3,minmax(70px,1fr)); }
   .booking-card, .customer-order-card { padding: .8rem; }
   .quote-panel { align-items: stretch; flex-direction: column; }
   .owner-quote { align-items: stretch; }

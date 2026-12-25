@@ -22,7 +22,7 @@ function NotificationBody({message}){
 
 export default function App(){
  const[user,setUser]=useState(storedUser),admin=user?.role==='ADMIN';
- const[tab,setTab]=useState(()=>emailFeedbackOrderId&&user?.role!=='ADMIN'?'feedback':admin?'admin':'home'),[feedbackOrderId,setFeedbackOrderId]=useState(emailFeedbackOrderId),[prods,setProds]=useState([]),[cfg,setCfg]=useState({}),[cart,setCart]=useState({}),[notes,setNotes]=useState([]),
+ const[tab,setTab]=useState(()=>window.location.pathname==='/wedding-shoes'?'wedding':emailFeedbackOrderId&&user?.role!=='ADMIN'?'feedback':admin?'admin':'home'),[feedbackOrderId,setFeedbackOrderId]=useState(emailFeedbackOrderId),[prods,setProds]=useState([]),[cfg,setCfg]=useState({}),[cart,setCart]=useState({}),[notes,setNotes]=useState([]),
  [pay,setPay]=useState(null),[msg,setMsg]=useState(''),[login,setLogin]=useState(false),[bell,setBell]=useState(false),[showCart,setShowCart]=useState(false),
  [search,setSearch]=useState(''),[category,setCategory]=useState('All'),[slide,setSlide]=useState(0),[detail,setDetail]=useState(null),
  [theme,setTheme]=useState(()=>localStorage.getItem('rk_theme')||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')),[chatOpen,setChatOpen]=useState(false),[chatText,setChatText]=useState(''),
@@ -30,6 +30,15 @@ export default function App(){
  const[placingOrder,setPlacingOrder]=useState(false),orderSubmissionInFlight=useRef(false);
  const emailFeedbackHandled=useRef(false);
  const toast=m=>{setMsg(m);setTimeout(()=>setMsg(''),3500)};
+ useEffect(()=>{
+  const target=tab==='wedding'?'/wedding-shoes':'/';
+  if(window.location.pathname!==target)window.history.pushState({},'',target);
+ },[tab]);
+ useEffect(()=>{
+  const sync=()=>setTab(current=>window.location.pathname==='/wedding-shoes'?'wedding':current==='wedding'?'home':current);
+  window.addEventListener('popstate',sync);
+  return()=>window.removeEventListener('popstate',sync);
+ },[]);
  useEffect(()=>{if(!emailFeedbackOrderId||emailFeedbackHandled.current)return;emailFeedbackHandled.current=true;if(!user)setLogin(true);else if(!admin){setFeedbackOrderId(emailFeedbackOrderId);setTab('feedback')}},[user,admin]);
  const shopName=cfg['shop.name']||'Raj Kumar Shoe Repairing',shopAddress=cfg['shop.address']||'Bistupur, Jamshedpur, Jharkhand',shopYear=cfg['shop.established_year']||'1984',shopHours=cfg['shop.hours']||'Mon-Sun 10am-8pm';
  const freeThreshold=Number(cfg['delivery.free_threshold']??500),deliveryFee=Number(cfg['delivery.fee']??50);

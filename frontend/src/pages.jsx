@@ -4,6 +4,7 @@ import {api,clearSession,isSessionIdle} from './api';
 import {API_BASE} from './apiConfig';
 import {DEFAULT_OTP_LENGTH,OTP_REQUIRED} from './utils/constants';
 import {PasswordInput} from './components/common/Input';
+import WeddingConfigurator from './components/WeddingConfigurator';
 
 const SV={REPAIR:[["Polish & clean",80],["Stitching",150],["Sticking / glue",200],["Sole replacement",350],["Leather jacket polish",450],["Leather belt (made to order)",250]],
 CUSTOM:[["Wedding shoes",2500],["Orthopedic / handicapped shoes",1800],["Animal-design shoes",2000],["Own design",1500]]};
@@ -494,7 +495,8 @@ export function PageContent({tab,slides,slide,setSlide,setTab,goShop,prods,admin
  {user&&!admin?<MyOrders pay={setPay} toast={toast} openFeedback={onOpenFeedback}/>:<><p>Sign in to view your live repair and delivery updates.</p><button className="btn" onClick={()=>user?setTab('orders'):setLogin(true)}>View my orders</button></>}
  <h3>Typical pricing</h3><p className="mut">Polish ₹80 · Stitching ₹150 · Sticking ₹200 · Sole replacement ₹350 · Jacket polish ₹450</p>
  <p className="mut">Free pickup and delivery on orders above ₹{freeThreshold} in {cfg?.['shop.address']||'Jamshedpur'}.</p></section></div></div>}
- {tab==='custom'&&<div className="view on"><section className="sec"><h1>Custom-made footwear</h1><div className="g custom-types">{[['💍','Wedding shoes','Handcrafted for your big day'],['♿','Orthopedic footwear','Made for your fit and comfort'],['🐾','Special designs','Tell us your idea'],['✏️','Your own design','Share colour and materials']].map(([icon,title,description])=><div className="sv" key={title}><span>{icon}</span><h3>{title}</h3><p>{description}</p></div>)}</div></section><Book kind="CUSTOM" place={place} placingOrder={placingOrder} toast={toast} user={user}/></div>}
+ {tab==='custom'&&<div className="view on"><section className="sec"><h1>Custom-made footwear</h1><div className="g custom-types">{[['💍','Wedding shoes','Handcrafted for your big day'],['♿','Orthopedic footwear','Made for your fit and comfort'],['🐾','Special designs','Tell us your idea'],['✏️','Your own design','Share colour and materials']].map(([icon,title,description])=><button type="button" className="sv" key={title} onClick={()=>{if(title==='Wedding shoes')setTab('wedding')}}><span>{icon}</span><h3>{title}</h3><p>{description}</p>{title==='Wedding shoes'&&<small className="wedding-card-link">Open 3D wedding designer ›</small>}</button>)}</div></section><Book kind="CUSTOM" place={place} placingOrder={placingOrder} toast={toast} user={user}/></div>}
+ {tab==='wedding'&&<div className="view on"><WeddingConfigurator place={place} placingOrder={placingOrder} user={user} toast={toast}/></div>}
  {tab==='bulk'&&<div className="view on"><BulkRepair place={place} placingOrder={placingOrder} cfg={cfg} toast={toast}/></div>}
  {tab==='orders'&&(user&&!admin?<MyOrders pay={setPay} toast={toast} openFeedback={onOpenFeedback}/>:<div className="sec">Please login as a customer to see orders. <button className="btn" onClick={()=>setLogin(true)}>Login</button></div>)}
  {tab==='account'&&(user&&!admin?<Account user={user} onUserUpdate={onUserUpdate} openCart={openCart} cartCount={cartCount} pay={setPay} toast={toast} openFeedback={onOpenFeedback}/>:<div className="sec">Please login as a customer to manage your account. <button className="btn" onClick={()=>setLogin(true)}>Login</button></div>)}
