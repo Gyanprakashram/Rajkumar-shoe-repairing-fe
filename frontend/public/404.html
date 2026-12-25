@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Opening Raj Kumar Shoe Repairing</title>
+</head>
+<body>
+<script>
+  const projectBase='/Rajkumar-shoe-repairing-fe/';
+  const route=window.location.pathname.startsWith(projectBase)
+    ?window.location.pathname.slice(projectBase.length).replace(/^\/+/,'')
+    :'';
+  window.location.replace(projectBase+'?route='+encodeURIComponent(route));
+</script>
+</body>
+</html>
