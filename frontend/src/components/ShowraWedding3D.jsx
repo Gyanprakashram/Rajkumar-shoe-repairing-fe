@@ -235,13 +235,13 @@ export default function ShowraWedding3D({gender,color,photoUrl,onError}){
   controls.enablePan=false;
   controls.enableDamping=true;
   controls.dampingFactor=.06;
-  controls.autoRotate=true;
-  controls.autoRotateSpeed=.55;
+  controls.autoRotate=false;
   controls.minAzimuthAngle=-Math.PI/2;
   controls.maxAzimuthAngle=Math.PI/2;
   controls.minDistance=8;
   controls.maxDistance=22;
   controls.target.set(0,2.2,0);
+  let swingAngle=0,swingDirection=1;
 
   const root=new THREE.Group();
   scene.add(root);
@@ -283,6 +283,15 @@ export default function ShowraWedding3D({gender,color,photoUrl,onError}){
 
   let frame;
   const animate=()=>{
+   const distance=camera.position.distanceTo(controls.target);
+   swingAngle+=swingDirection*.003;
+   if(swingAngle>=Math.PI/2){swingAngle=Math.PI/2;swingDirection=-1;}
+   if(swingAngle<=-Math.PI/2){swingAngle=-Math.PI/2;swingDirection=1;}
+   camera.position.set(
+    controls.target.x+Math.sin(swingAngle)*distance,
+    controls.target.y,
+    controls.target.z+Math.cos(swingAngle)*distance
+   );
    controls.update();
    renderer.render(scene,camera);
    frame=requestAnimationFrame(animate);
