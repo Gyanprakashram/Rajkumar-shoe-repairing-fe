@@ -5,6 +5,8 @@ import {storedUser,Login,Cart,Pay,Admin,Account,ProductDetailModal,CATEGORIES,di
 
 const feedbackLinkParams=new URLSearchParams(window.location.search);
 const feedbackLinkValue=feedbackLinkParams.get('orderId');
+const APP_BASE=import.meta.env.BASE_URL;
+const WEDDING_PATH=`${APP_BASE}wedding-shoes`;
 const emailFeedbackOrderId=feedbackLinkParams.get('tab')==='feedback'&&feedbackLinkValue&&/^\d+$/.test(feedbackLinkValue)&&Number.isSafeInteger(Number(feedbackLinkValue))&&Number(feedbackLinkValue)>0
  ?Number(feedbackLinkValue):null;
 
@@ -22,7 +24,7 @@ function NotificationBody({message}){
 
 export default function App(){
  const[user,setUser]=useState(storedUser),admin=user?.role==='ADMIN';
- const[tab,setTab]=useState(()=>window.location.pathname==='/wedding-shoes'?'wedding':emailFeedbackOrderId&&user?.role!=='ADMIN'?'feedback':admin?'admin':'home'),[feedbackOrderId,setFeedbackOrderId]=useState(emailFeedbackOrderId),[prods,setProds]=useState([]),[cfg,setCfg]=useState({}),[cart,setCart]=useState({}),[notes,setNotes]=useState([]),
+ const[tab,setTab]=useState(()=>window.location.pathname===WEDDING_PATH?'wedding':emailFeedbackOrderId&&user?.role!=='ADMIN'?'feedback':admin?'admin':'home'),[feedbackOrderId,setFeedbackOrderId]=useState(emailFeedbackOrderId),[prods,setProds]=useState([]),[cfg,setCfg]=useState({}),[cart,setCart]=useState({}),[notes,setNotes]=useState([]),
  [pay,setPay]=useState(null),[msg,setMsg]=useState(''),[login,setLogin]=useState(false),[bell,setBell]=useState(false),[showCart,setShowCart]=useState(false),
  [search,setSearch]=useState(''),[category,setCategory]=useState('All'),[slide,setSlide]=useState(0),[detail,setDetail]=useState(null),
  [theme,setTheme]=useState(()=>localStorage.getItem('rk_theme')||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')),[chatOpen,setChatOpen]=useState(false),[chatText,setChatText]=useState(''),
@@ -31,11 +33,11 @@ export default function App(){
  const emailFeedbackHandled=useRef(false);
  const toast=m=>{setMsg(m);setTimeout(()=>setMsg(''),3500)};
  useEffect(()=>{
-  const target=tab==='wedding'?'/wedding-shoes':'/';
+  const target=tab==='wedding'?WEDDING_PATH:APP_BASE;
   if(window.location.pathname!==target)window.history.pushState({},'',target);
  },[tab]);
  useEffect(()=>{
-  const sync=()=>setTab(current=>window.location.pathname==='/wedding-shoes'?'wedding':current==='wedding'?'home':current);
+  const sync=()=>setTab(current=>window.location.pathname===WEDDING_PATH?'wedding':current==='wedding'?'home':current);
   window.addEventListener('popstate',sync);
   return()=>window.removeEventListener('popstate',sync);
  },[]);
